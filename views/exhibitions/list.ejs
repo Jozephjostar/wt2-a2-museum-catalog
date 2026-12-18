@@ -1,0 +1,131 @@
+<%- include('../partials/header') %>
+
+<div class="page-head">
+  <h1>Exhibitions Catalog</h1>
+  <a href="/exhibitions/new" class="btn">+ New Exhibition</a>
+</div>
+
+<% if (flash) { %>
+  <div class="alert alert-success"><%= flash %></div>
+<% } %>
+
+<section class="card">
+  <form method="GET" action="/exhibitions" class="filter-bar">
+    <div class="form-group">
+      <label for="q">Search</label>
+      <input
+        id="q"
+        name="q"
+        type="text"
+        placeholder="Title, curator, code..."
+        value="<%= filters.q %>"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="">All categories</option>
+        <% for (const cat of categories) { %>
+          <option value="<%= cat %>" <%= filters.category === cat ? 'selected' : '' %>><%= cat %></option>
+        <% } %>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        <option value="">Default order</option>
+        <% for (const field of sortFields) { %>
+          <option value="<%= field %>" <%= filters.sort === field ? 'selected' : '' %>><%= field %></option>
+        <% } %>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="order">Order</label>
+      <select id="order" name="order">
+        <option value="asc" <%= filters.order === 'asc' ? 'selected' : '' %>>Ascending</option>
+        <option value="desc" <%= filters.order === 'desc' ? 'selected' : '' %>>Descending</option>
+      </select>
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn">Apply</button>
+      <a href="/exhibitions" class="btn btn-secondary">Clear</a>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <p class="muted">Showing <strong><%= items.length %></strong> of <strong><%= total %></strong> exhibitions.</p>
+
+  <% if (items.length === 0) { %>
+    <p>No exhibitions match your search or filter criteria.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Title</th>
+            <th>Curator</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Area (m&sup2;)</th>
+            <th>Capacity</th>
+            <th>Opening</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const item of items) { %>
+            <tr>
+              <td><code><%= item.catalogCode %></code></td>
+              <td><a href="/exhibitions/<%= item.id %>"><%= item.title %></a></td>
+              <td><%= item.curator %></td>
+              <td><span class="badge"><%= item.category %></span></td>
+              <td><span class="badge badge-<%= item.status %>"><%= item.status %></span></td>
+              <td><%= item.hallAreaSqm %></td>
+              <td><%= item.maxCapacity %></td>
+              <td><%= item.openingDate %></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+
+  <% if (totalPages > 1) { %>
+    <%
+      const buildPageUrl = (targetPage) => {
+        const params = new URLSearchParams();
+        if (filters.q) params.set('q', filters.q);
+        if (filters.category) params.set('category', filters.category);
+        if (filters.sort) params.set('sort', filters.sort);
+        if (filters.order) params.set('order', filters.order);
+        params.set('page', String(targetPage));
+        params.set('limit', String(limit));
+        return `/exhibitions?${params.toString()}`;
+      };
+    %>
+    <div class="pagination">
+      <div>
+        <% if (page > 1) { %>
+          <a href="<%= buildPageUrl(page - 1) %>" class="btn btn-secondary">&larr; Previous</a>
+        <% } else { %>
+          <span class="muted">&larr; Previous</span>
+        <% } %>
+      </div>
+      <span class="muted">Page <%= page %> of <%= totalPages %></span>
+      <div>
+        <% if (page < totalPages) { %>
+          <a href="<%= buildPageUrl(page + 1) %>" class="btn btn-secondary">Next &rarr;</a>
+        <% } else { %>
+          <span class="muted">Next &rarr;</span>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

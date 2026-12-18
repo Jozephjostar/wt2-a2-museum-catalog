@@ -1,0 +1,151 @@
+<%- include('../partials/header') %>
+
+<div class="page-head">
+  <h1><%= isEdit ? 'Edit Exhibition' : 'New Exhibition' %></h1>
+  <a href="<%= isEdit ? '/exhibitions/' + values.id : '/exhibitions' %>" class="btn btn-secondary">Cancel</a>
+</div>
+
+<% if (errors && errors.length > 0) { %>
+  <div class="alert alert-error">
+    <strong>Please fix the following errors:</strong>
+    <ul>
+      <% for (const err of errors) { %>
+        <li><%= err %></li>
+      <% } %>
+    </ul>
+  </div>
+<% } %>
+
+<section class="card">
+  <form method="POST" action="<%= actionUrl %>" class="form-grid" novalidate>
+    <div class="form-group">
+      <label for="catalogCode">Catalog Code (unique)</label>
+      <input
+        id="catalogCode"
+        name="catalogCode"
+        type="text"
+        required
+        minlength="3"
+        maxlength="20"
+        placeholder="e.g. EXH-111"
+        value="<%= values.catalogCode || '' %>"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="title">Title</label>
+      <input
+        id="title"
+        name="title"
+        type="text"
+        required
+        minlength="2"
+        maxlength="120"
+        placeholder="Exhibition title"
+        value="<%= values.title || '' %>"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="curator">Curator</label>
+      <input
+        id="curator"
+        name="curator"
+        type="text"
+        required
+        minlength="2"
+        maxlength="80"
+        placeholder="Curator full name"
+        value="<%= values.curator || '' %>"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="category">Category</label>
+      <select id="category" name="category" required>
+        <% for (const cat of categories) { %>
+          <option value="<%= cat %>" <%= values.category === cat ? 'selected' : '' %>><%= cat %></option>
+        <% } %>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="status">Status</label>
+      <select id="status" name="status" required>
+        <% for (const st of statuses) { %>
+          <option value="<%= st %>" <%= values.status === st ? 'selected' : '' %>><%= st %></option>
+        <% } %>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="hallAreaSqm">Hall Area (m&sup2;)</label>
+      <input
+        id="hallAreaSqm"
+        name="hallAreaSqm"
+        type="number"
+        step="any"
+        min="20"
+        max="5000"
+        required
+        value="<%= values.hallAreaSqm ?? '' %>"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="maxCapacity">Max Capacity (visitors/slot)</label>
+      <input
+        id="maxCapacity"
+        name="maxCapacity"
+        type="number"
+        step="1"
+        min="5"
+        max="1000"
+        required
+        value="<%= values.maxCapacity ?? '' %>"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="openingDate">Opening Date</label>
+      <input
+        id="openingDate"
+        name="openingDate"
+        type="date"
+        required
+        value="<%= values.openingDate || '' %>"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="closingDate">Closing Date</label>
+      <input
+        id="closingDate"
+        name="closingDate"
+        type="date"
+        required
+        value="<%= values.closingDate || '' %>"
+      >
+    </div>
+
+    <div class="form-group full">
+      <label for="description">Description (optional)</label>
+      <textarea
+        id="description"
+        name="description"
+        rows="3"
+        maxlength="500"
+        placeholder="Brief curatorial summary..."
+      ><%= values.description || '' %></textarea>
+    </div>
+
+    <div class="form-group full">
+      <div class="actions-row">
+        <button type="submit" class="btn"><%= isEdit ? 'Save Changes' : 'Create Exhibition' %></button>
+        <a href="<%= isEdit ? '/exhibitions/' + values.id : '/exhibitions' %>" class="btn btn-secondary">Cancel</a>
+      </div>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>
