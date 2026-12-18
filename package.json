@@ -1,0 +1,21 @@
+{
+  "name": "museum-gallery-catalog",
+  "version": "1.0.0",
+  "description": "WT2 Assignment 2 - Museum and Art Gallery Catalog (Exhibition Capacity & Slot Scheduling)",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "author": "Nursultan Maratov (253161)",
+  "license": "ISC",
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}
