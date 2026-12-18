@@ -1,0 +1,40 @@
+<%- include('./partials/header') %>
+
+<section class="card">
+  <h1>Museum &amp; Art Gallery Catalog</h1>
+  <p>
+    Manage curated museum and art gallery exhibitions, track hall capacities and opening schedules,
+    and calculate daily visitor time-slot capacities.
+  </p>
+  <div class="actions-row">
+    <a href="/exhibitions" class="btn">Browse Exhibitions</a>
+    <a href="/exhibitions/new" class="btn btn-secondary">Add Exhibition</a>
+    <a href="/calculator" class="btn btn-secondary">Capacity &amp; Slot Calculator</a>
+  </div>
+</section>
+
+<section class="grid">
+  <article class="card">
+    <h2>Exhibition Catalog</h2>
+    <p class="muted">
+      Search by title, curator, or catalog code; filter by art category; sort by capacity, area, or opening date.
+    </p>
+    <a href="/exhibitions">View catalog &rarr;</a>
+  </article>
+  <article class="card">
+    <h2>Capacity &amp; Slot Calculator</h2>
+    <p class="muted">
+      Compute maximum visitors per slot, number of daily slots, and a full time-slot schedule based on hall area.
+    </p>
+    <a href="/calculator">Open calculator &rarr;</a>
+  </article>
+  <article class="card">
+    <h2>Read-Only JSON API</h2>
+    <p class="muted">
+      Query exhibitions via <code>/api/exhibitions</code> or compute capacities via <code>/api/calculate</code>.
+    </p>
+    <a href="/api/exhibitions">View JSON API &rarr;</a>
+  </article>
+</section>
+
+<%- include('./partials/footer') %>

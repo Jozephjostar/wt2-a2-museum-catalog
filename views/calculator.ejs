@@ -1,0 +1,129 @@
+<%- include('./partials/header') %>
+
+<div class="page-head">
+  <h1>Exhibition Capacity &amp; Slot Calculator</h1>
+</div>
+
+<% if (errors && errors.length > 0) { %>
+  <div class="alert alert-error">
+    <strong>Please fix the following errors:</strong>
+    <ul>
+      <% for (const err of errors) { %>
+        <li><%= err %></li>
+      <% } %>
+    </ul>
+  </div>
+<% } %>
+
+<section class="card">
+  <form method="GET" action="/calculator" class="form-grid">
+    <div class="form-group">
+      <label for="areaSqm">Hall Area (m&sup2;)</label>
+      <input
+        id="areaSqm"
+        name="areaSqm"
+        type="number"
+        step="any"
+        min="10"
+        max="10000"
+        required
+        value="<%= values.areaSqm %>"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="sqmPerVisitor">Space per Visitor (m&sup2;)</label>
+      <input
+        id="sqmPerVisitor"
+        name="sqmPerVisitor"
+        type="number"
+        step="any"
+        min="1"
+        max="50"
+        required
+        value="<%= values.sqmPerVisitor %>"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="openHours">Opening Hours per Day</label>
+      <input
+        id="openHours"
+        name="openHours"
+        type="number"
+        step="any"
+        min="1"
+        max="24"
+        required
+        value="<%= values.openHours %>"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="slotMinutes">Slot Duration (minutes)</label>
+      <input
+        id="slotMinutes"
+        name="slotMinutes"
+        type="number"
+        step="1"
+        min="15"
+        max="240"
+        required
+        value="<%= values.slotMinutes %>"
+      >
+    </div>
+
+    <div class="form-group full">
+      <div class="actions-row">
+        <button type="submit" class="btn">Calculate Capacity</button>
+        <a href="/calculator" class="btn btn-secondary">Reset</a>
+      </div>
+    </div>
+  </form>
+</section>
+
+<% if (result) { %>
+  <section class="card">
+    <h2>Calculation Summary</h2>
+    <dl class="dl-grid">
+      <div class="dl-item">
+        <dt>Max Visitors / Slot</dt>
+        <dd><%= result.maxVisitorsPerSlot %></dd>
+      </div>
+      <div class="dl-item">
+        <dt>Time Slots / Day</dt>
+        <dd><%= result.slotsPerDay %></dd>
+      </div>
+      <div class="dl-item">
+        <dt>Total Daily Capacity</dt>
+        <dd><%= result.dailyCapacity %></dd>
+      </div>
+    </dl>
+
+    <h3>Daily Time-Slot Schedule (from 10:00)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Slot #</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Max Visitors</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const slot of result.schedule) { %>
+            <tr>
+              <td><%= slot.slotNumber %></td>
+              <td><%= slot.startTime %></td>
+              <td><%= slot.endTime %></td>
+              <td><%= slot.capacity %></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% } %>
+
+<%- include('./partials/footer') %>
