@@ -1,0 +1,83 @@
+<%- include('../partials/header') %>
+
+<div class="page-head">
+  <h1><%= item.title %></h1>
+  <div class="actions-row">
+    <a href="/exhibitions/<%= item.id %>/edit" class="btn">Edit</a>
+    <form
+      method="POST"
+      action="/exhibitions/<%= item.id %>/delete"
+      onsubmit="return confirm('Are you sure you want to delete this exhibition?');"
+      style="display:inline;"
+    >
+      <button type="submit" class="btn btn-danger">Delete</button>
+    </form>
+    <a href="/exhibitions" class="btn btn-secondary">Back to Catalog</a>
+  </div>
+</div>
+
+<% if (flash) { %>
+  <div class="alert alert-success"><%= flash %></div>
+<% } %>
+
+<section class="card">
+  <dl class="dl-grid">
+    <div class="dl-item">
+      <dt>Catalog Code</dt>
+      <dd><code><%= item.catalogCode %></code></dd>
+    </div>
+    <div class="dl-item">
+      <dt>Curator</dt>
+      <dd><%= item.curator %></dd>
+    </div>
+    <div class="dl-item">
+      <dt>Category</dt>
+      <dd><span class="badge"><%= item.category %></span></dd>
+    </div>
+    <div class="dl-item">
+      <dt>Status</dt>
+      <dd><span class="badge badge-<%= item.status %>"><%= item.status %></span></dd>
+    </div>
+    <div class="dl-item">
+      <dt>Hall Area</dt>
+      <dd><%= item.hallAreaSqm %> m&sup2;</dd>
+    </div>
+    <div class="dl-item">
+      <dt>Max Capacity / Slot</dt>
+      <dd><%= item.maxCapacity %> visitors</dd>
+    </div>
+    <div class="dl-item">
+      <dt>Opening Date</dt>
+      <dd><%= item.openingDate %></dd>
+    </div>
+    <div class="dl-item">
+      <dt>Closing Date</dt>
+      <dd><%= item.closingDate %></dd>
+    </div>
+  </dl>
+
+  <% if (item.description) { %>
+    <hr style="border:0;border-top:1px solid var(--border);margin:1rem 0;">
+    <h3>Description</h3>
+    <p><%= item.description %></p>
+  <% } %>
+
+  <p class="muted" style="font-size:0.85rem;margin-top:1rem;">
+    ID: <code><%= item.id %></code> |
+    Created: <%= item.createdAt %> |
+    Updated: <%= item.updatedAt %>
+  </p>
+</section>
+
+<section class="card">
+  <h3>Quick Capacity Simulation</h3>
+  <p class="muted">Open this hall's area in the Exhibition Capacity &amp; Slot Calculator (4 m&sup2;/visitor, 8h, 60m slots):</p>
+  <a
+    href="/calculator?areaSqm=<%= item.hallAreaSqm %>&sqmPerVisitor=4&openHours=8&slotMinutes=60"
+    class="btn btn-secondary"
+  >
+    Simulate Schedule for <%= item.hallAreaSqm %> m&sup2;
+  </a>
+</section>
+
+<%- include('../partials/footer') %>

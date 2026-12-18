@@ -1,0 +1,21 @@
+<%- include('./partials/header') %>
+
+<section class="card">
+  <h1>Error <%= status %></h1>
+  <div class="alert alert-error">
+    <p><strong><%= message %></strong></p>
+    <% if (details && details.length > 0) { %>
+      <ul>
+        <% for (const detail of details) { %>
+          <li><%= detail %></li>
+        <% } %>
+      </ul>
+    <% } %>
+  </div>
+  <div class="actions-row">
+    <a href="/" class="btn">Back to Home</a>
+    <a href="/exhibitions" class="btn btn-secondary">Exhibitions Catalog</a>
+  </div>
+</section>
+
+<%- include('./partials/footer') %>
