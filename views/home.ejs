@@ -3,8 +3,8 @@
 <section class="card">
   <h1>Museum &amp; Art Gallery Catalog</h1>
   <p>
-    Manage curated museum and art gallery exhibitions, track hall capacities and opening schedules,
-    and calculate daily visitor time-slot capacities.
+    Manage curated museum and art gallery exhibitions backed by PostgreSQL, assign artworks across halls
+    in ACID transactions, explore curatorial analytics, and enrich records with the Art Institute of Chicago API.
   </p>
   <div class="actions-row">
     <a href="/exhibitions" class="btn">Browse Exhibitions</a>
@@ -29,9 +29,10 @@
     <a href="/calculator">Open calculator &rarr;</a>
   </article>
   <article class="card">
-    <h2>Read-Only JSON API</h2>
+    <h2>PostgreSQL REST API</h2>
     <p class="muted">
-      Query exhibitions via <code>/api/exhibitions</code> or compute capacities via <code>/api/calculate</code>.
+      Full CRUD via <code>/api/exhibitions</code>, report analytics via <code>/api/reports/exhibitions-summary</code>,
+      and Art Institute lookup via <code>/api/external/artic</code>.
     </p>
     <a href="/api/exhibitions">View JSON API &rarr;</a>
   </article>

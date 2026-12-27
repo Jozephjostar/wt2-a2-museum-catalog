@@ -70,6 +70,76 @@
 </section>
 
 <section class="card">
+  <h3>Curated Artworks (<%= (item.artworks || []).length %>)</h3>
+  <% if (!item.artworks || item.artworks.length === 0) { %>
+    <p class="muted">No artworks have been assigned to this exhibition yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Pos</th>
+            <th>Code</th>
+            <th>Title</th>
+            <th>Artist</th>
+            <th>Year</th>
+            <th>Medium</th>
+            <th>Room</th>
+            <th>On Display</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const art of item.artworks) { %>
+            <tr>
+              <td><strong>#<%= art.position %></strong></td>
+              <td><code><%= art.inventoryCode %></code></td>
+              <td><%= art.title %></td>
+              <td><%= art.artist ? art.artist.fullName : 'Unknown' %></td>
+              <td><%= art.year < 0 ? `${Math.abs(art.year)} BCE` : art.year %></td>
+              <td><span class="badge"><%= art.medium %></span></td>
+              <td><%= art.galleryRoom %></td>
+              <td><%= art.onDisplay ? 'Yes' : 'No' %></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<% if (item.externalEnrichment) { %>
+  <%
+    const extArt = item.externalEnrichment.artwork
+      || (item.externalEnrichment.artworks && item.externalEnrichment.artworks[0]);
+  %>
+  <% if (extArt) { %>
+    <section class="card">
+      <h3>Art Institute of Chicago Reference</h3>
+      <p class="muted" style="font-size:0.85rem;">
+        Source: <%= item.externalEnrichment.source %> |
+        Cache: <code><%= item.externalEnrichment.cacheStatus %></code>
+      </p>
+      <div style="display:flex;gap:1.25rem;flex-wrap:wrap;align-items:flex-start;margin-top:0.75rem;">
+        <% if (extArt.imageUrl) { %>
+          <img
+            src="<%= extArt.imageUrl %>"
+            alt="<%= extArt.title %>"
+            style="width:180px;height:auto;border-radius:8px;border:1px solid var(--border);"
+          >
+        <% } %>
+        <div>
+          <p><strong><%= extArt.title %></strong> — <%= extArt.artist %></p>
+          <p class="muted">
+            <%= extArt.dateDisplay %> (<%= extArt.eraLabel %><% if (extArt.ageYears !== null) { %>, ~<%= extArt.ageYears %> years old<% } %>)
+          </p>
+          <p><%= extArt.medium %> | Origin: <%= extArt.origin %></p>
+        </div>
+      </div>
+    </section>
+  <% } %>
+<% } %>
+
+<section class="card">
   <h3>Quick Capacity Simulation</h3>
   <p class="muted">Open this hall's area in the Exhibition Capacity &amp; Slot Calculator (4 m&sup2;/visitor, 8h, 60m slots):</p>
   <a
