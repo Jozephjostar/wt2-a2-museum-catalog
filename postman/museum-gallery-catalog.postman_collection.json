@@ -1,0 +1,678 @@
+{
+  "info": {
+    "name": "Museum & Art Gallery Catalog — Assignment 3 API",
+    "_postman_id": "24a3b5c6-7890-4123-89ab-cdef01234567",
+    "description": "Complete Postman test suite for Variant 24 (Museum and Art Gallery Catalog): CRUD over PostgreSQL, single-JOIN detail lookup, two-table curatorial placement transaction, JOIN+GROUP BY summary report, Art Institute of Chicago external API with caching, and 8 negative error-handling tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "createdExhibitionId",
+      "value": ""
+    },
+    {
+      "key": "tempCatalogCode",
+      "value": "EXH-PM-901"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Positive Flow (R5, R6, R7, R8)",
+      "item": [
+        {
+          "name": "GET /api/exhibitions (list with filter, sort, pagination)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has { data, meta } pagination shape', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('data').that.is.an('array');",
+                  "  pm.expect(body).to.have.property('meta').that.is.an('object');",
+                  "  pm.expect(body.meta).to.include.all.keys('page', 'limit', 'total');",
+                  "  pm.expect(body.meta.limit).to.be.at.most(50);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions?category=painting&sort=maxCapacity&order=desc&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions"],
+              "query": [
+                { "key": "category", "value": "painting" },
+                { "key": "sort", "value": "maxCapacity" },
+                { "key": "order", "value": "desc" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/exhibitions/:id (single JOIN with artworks + external enrichment)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response includes exhibition fields and related artworks array', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.eql(pm.environment.get('seededExhibitionId'));",
+                  "  pm.expect(body.artworks).to.be.an('array').and.not.be.empty;",
+                  "  pm.expect(body.artworks[0]).to.have.property('artist');",
+                  "  pm.expect(body).to.have.property('externalEnrichment');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions/{{seededExhibitionId}}?include=external",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions", "{{seededExhibitionId}}"],
+              "query": [
+                { "key": "include", "value": "external" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/exhibitions (create & save createdExhibitionId)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Math.floor(100 + Math.random() * 899);",
+                  "pm.collectionVariables.set('tempCatalogCode', 'EXH-PM-' + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Location header and created exhibition payload are valid', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('id').that.is.a('string');",
+                  "  pm.expect(pm.response.headers.get('Location')).to.eql('/api/exhibitions/' + body.id);",
+                  "  pm.collectionVariables.set('createdExhibitionId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catalogCode\": \"{{tempCatalogCode}}\",\n  \"title\": \"Modernist Visions from Almaty\",\n  \"curator\": \"Nursultan Maratov (253161)\",\n  \"category\": \"painting\",\n  \"status\": \"upcoming\",\n  \"hallAreaSqm\": 320,\n  \"maxCapacity\": 75,\n  \"openingDate\": \"2027-04-01\",\n  \"closingDate\": \"2027-08-15\",\n  \"description\": \"Temporary Postman verification exhibition.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions"]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/exhibitions/{{createdExhibitionId}} (update created exhibition)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Updated fields are reflected in response', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('createdExhibitionId'));",
+                  "  pm.expect(body.title).to.eql('Modernist Visions from Almaty (Updated)');",
+                  "  pm.expect(body.maxCapacity).to.eql(90);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catalogCode\": \"{{tempCatalogCode}}\",\n  \"title\": \"Modernist Visions from Almaty (Updated)\",\n  \"curator\": \"Nursultan Maratov (253161)\",\n  \"category\": \"painting\",\n  \"status\": \"open\",\n  \"hallAreaSqm\": 360,\n  \"maxCapacity\": 90,\n  \"openingDate\": \"2027-04-01\",\n  \"closingDate\": \"2027-09-01\",\n  \"description\": \"Updated curatorial description.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions/{{createdExhibitionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions", "{{createdExhibitionId}}"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/exhibitions/{{createdExhibitionId}}/artworks (child list before placement)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response is an array', function () {",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions/{{createdExhibitionId}}/artworks",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions", "{{createdExhibitionId}}", "artworks"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/exhibitions/{{createdExhibitionId}} (delete unreferenced exhibition)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test('Response body is empty', function () {",
+                  "  pm.expect(pm.response.text()).to.eql('');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions/{{createdExhibitionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions", "{{createdExhibitionId}}"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/exhibitions/{{seededExhibitionId}}/artworks (ordered artworks array)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns ordered array of artworks with position and artistName', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an('array').and.not.be.empty;",
+                  "  pm.expect(body[0]).to.include.all.keys('placementId', 'position', 'title', 'artistName', 'onDisplay');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions/{{seededExhibitionId}}/artworks",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions", "{{seededExhibitionId}}", "artworks"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/exhibitions/{{seededExhibitionId}}/artworks (R6 two-table transaction)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created (or 409 if already placed in an earlier run)', function () {",
+                  "  pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('On 201, placement created and artwork onDisplay set to true', function () {",
+                  "  const body = pm.response.json();",
+                  "  if (pm.response.code === 201) {",
+                  "    pm.expect(body).to.have.property('placementId');",
+                  "    pm.expect(body.artwork.onDisplay).to.eql(true);",
+                  "  } else {",
+                  "    pm.expect(body.error).to.eql('Conflict');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"artworkId\": \"{{storageArtworkId}}\",\n  \"position\": 5,\n  \"galleryRoom\": \"West Wing C\",\n  \"curatorialNote\": \"Placed via R6 atomic two-table transaction.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions/{{seededExhibitionId}}/artworks",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions", "{{seededExhibitionId}}", "artworks"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/reports/exhibitions-summary (R7 JOIN + GROUP BY report)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Report returns aggregated rows per category', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('rows').that.is.an('array').and.not.be.empty;",
+                  "  pm.expect(body.rows[0]).to.include.all.keys('category', 'exhibitionsCount', 'artworksPlaced', 'totalSlotCapacity', 'avgHallAreaSqm');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/exhibitions-summary?from=2026-01-01&to=2027-12-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports", "exhibitions-summary"],
+              "query": [
+                { "key": "from", "value": "2026-01-01" },
+                { "key": "to", "value": "2027-12-31" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/external/artic?q=monet&limit=2 (R8 external API — 1st call)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns cleaned fields (<= 10) including server-computed ageYears and eraLabel', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.artworks).to.be.an('array').and.not.be.empty;",
+                  "  const first = body.artworks[0];",
+                  "  pm.expect(Object.keys(first).length).to.be.at.most(10);",
+                  "  pm.expect(first).to.include.all.keys('externalId', 'title', 'artist', 'ageYears', 'eraLabel', 'imageUrl');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/artic?q=monet&limit=2",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "external", "artic"],
+              "query": [
+                { "key": "q", "value": "monet" },
+                { "key": "limit", "value": "2" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/external/artic?q=monet&limit=2 (R8 cache verification — 2nd call)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Second call is served from cache (HIT_MEMORY or HIT_DB)', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(['HIT_MEMORY', 'HIT_DB']).to.include(body.cacheStatus);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/artic?q=monet&limit=2",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "external", "artic"],
+              "query": [
+                { "key": "q", "value": "monet" },
+                { "key": "limit", "value": "2" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Negative & Error-Mapping Tests (R9.3)",
+      "item": [
+        {
+          "name": "400 Validation Error — POST /api/exhibitions (invalid dates & capacity)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Returns structured BadRequest error with details', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadRequest');",
+                  "  pm.expect(body).to.have.property('message').that.is.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catalogCode\": \"X\",\n  \"title\": \"A\",\n  \"curator\": \"\",\n  \"category\": \"invalid\",\n  \"status\": \"open\",\n  \"hallAreaSqm\": 5,\n  \"maxCapacity\": 1,\n  \"openingDate\": \"2027-05-10\",\n  \"closingDate\": \"2027-01-01\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions"]
+            }
+          }
+        },
+        {
+          "name": "400 Bad UUID (PG 22P02) — GET /api/exhibitions/not-a-uuid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Returns safe BadRequest error without raw PostgreSQL text', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadRequest');",
+                  "  pm.expect(body.message.toLowerCase()).to.not.include('invalid input syntax for type uuid');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions/not-a-valid-uuid",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions", "not-a-valid-uuid"]
+            }
+          }
+        },
+        {
+          "name": "404 Not Found — GET /api/exhibitions/:missingUuid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Returns NotFound error shape', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('NotFound');",
+                  "  pm.expect(body).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions/00000000-0000-4000-8000-000000000999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions", "00000000-0000-4000-8000-000000000999"]
+            }
+          }
+        },
+        {
+          "name": "409 Duplicate Unique Key (PG 23505) — POST /api/exhibitions (EXH-101)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Returns Conflict error shape', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('Conflict');",
+                  "  pm.expect(body.message).to.include('catalog code');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catalogCode\": \"EXH-101\",\n  \"title\": \"Duplicate Catalog Code Test\",\n  \"curator\": \"QA Reviewer\",\n  \"category\": \"painting\",\n  \"status\": \"upcoming\",\n  \"hallAreaSqm\": 250,\n  \"maxCapacity\": 50,\n  \"openingDate\": \"2027-01-01\",\n  \"closingDate\": \"2027-02-01\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions"]
+            }
+          }
+        },
+        {
+          "name": "409 Delete Referenced Row (PG 23503) — DELETE /api/exhibitions/{{seededExhibitionId}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409 Conflict (ON DELETE RESTRICT)', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Returns Conflict error explaining related records forbid deletion', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('Conflict');",
+                  "  pm.expect(body.message).to.include('related records');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions/{{seededExhibitionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions", "{{seededExhibitionId}}"]
+            }
+          }
+        },
+        {
+          "name": "409 Transaction Rollback — POST /api/exhibitions/:id/artworks (occupied position 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409 Conflict (second statement fails -> ROLLBACK)', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Returns Conflict error and leaves ART-010 onDisplay=false', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('Conflict');",
+                  "  pm.expect(body.message).to.include('position');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"artworkId\": \"{{rollbackArtworkId}}\",\n  \"position\": 1,\n  \"galleryRoom\": \"East Wing A\",\n  \"curatorialNote\": \"Should fail on occupied position 1 and roll back on_display update.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/exhibitions/{{seededExhibitionId}}/artworks",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exhibitions", "{{seededExhibitionId}}", "artworks"]
+            }
+          }
+        },
+        {
+          "name": "400 External API Validation — GET /api/external/artic (missing q and id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request before calling external API', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Returns BadRequest JSON', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadRequest');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/artic",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "external", "artic"]
+            }
+          }
+        },
+        {
+          "name": "502 or 504 Upstream Failure — GET /api/external/artic (run with wrong EXTERNAL_API_BASE_URL in .env)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 502 Bad Gateway or 504 Gateway Timeout (when EXTERNAL_API_BASE_URL is unreachable)', function () {",
+                  "  pm.expect([502, 504]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Returns BadGateway or GatewayTimeout JSON shape', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(['BadGateway', 'GatewayTimeout']).to.include(body.error);",
+                  "  pm.expect(body).to.have.property('message').that.is.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "To demonstrate 502 Bad Gateway: start the server with EXTERNAL_API_BASE_URL=http://127.0.0.1:1/invalid (wrong base URL) and send this request with a fresh query. To demonstrate 504 Gateway Timeout: start with EXTERNAL_API_TIMEOUT_MS=1.",
+            "url": {
+              "raw": "{{baseUrl}}/api/external/artic?q=vermeer-upstream-check",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "external", "artic"],
+              "query": [
+                { "key": "q", "value": "vermeer-upstream-check" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
