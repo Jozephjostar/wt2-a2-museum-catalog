@@ -1,0 +1,328 @@
+-- Museum & Art Gallery Catalog (Variant 24) — Seed Data
+-- Student: Nursultan Maratov (253161)
+
+INSERT INTO artists (id, full_name, nationality, birth_year, death_year, biography) VALUES
+  ('b1b2c3d4-2222-4000-8000-000000000001', 'Claude Monet', 'French', 1840, 1926, 'Founder of French Impressionist painting known for plein-air landscapes and light studies.'),
+  ('b1b2c3d4-2222-4000-8000-000000000002', 'Auguste Rodin', 'French', 1840, 1917, 'Pioneer of modern sculpture renowned for expressive bronze and marble forms.'),
+  ('b1b2c3d4-2222-4000-8000-000000000003', 'Abylkhan Kasteyev', 'Kazakh', 1904, 1973, 'Founding painter of Kazakh fine arts celebrated for landscapes and historical portraits.'),
+  ('b1b2c3d4-2222-4000-8000-000000000004', 'Vincent van Gogh', 'Dutch', 1853, 1890, 'Post-Impressionist master whose vivid color palette shaped 20th-century art.'),
+  ('b1b2c3d4-2222-4000-8000-000000000005', 'Katsushika Hokusai', 'Japanese', 1760, 1849, 'Edo-period ukiyo-e painter and printmaker behind Thirty-Six Views of Mount Fuji.'),
+  ('b1b2c3d4-2222-4000-8000-000000000006', 'Georges Seurat', 'French', 1859, 1891, 'Post-Impressionist innovator who developed chromoluminarism and pointillism.'),
+  ('b1b2c3d4-2222-4000-8000-000000000007', 'Edward Hopper', 'American', 1882, 1967, 'Realist painter famous for quiet architectural light and urban solitude.'),
+  ('b1b2c3d4-2222-4000-8000-000000000008', 'Unknown Hellenistic Master', 'Greek', -220, -140, 'Attributed workshop active across the Eastern Mediterranean during the 2nd century BCE.');
+
+INSERT INTO exhibitions (
+  id, catalog_code, title, curator, category, status,
+  hall_area_sqm, max_capacity, opening_date, closing_date, description, created_at, updated_at
+) VALUES
+  (
+    'a1b2c3d4-1111-4000-8000-000000000001',
+    'EXH-101',
+    'Impressionism: Light and Color',
+    'Nursultan Maratov (253161)',
+    'painting',
+    'open',
+    420,
+    85,
+    '2026-10-01',
+    '2027-02-15',
+    'A curated collection of late 19th-century Impressionist oil paintings exploring natural light and outdoor scenes.',
+    '2026-09-15T09:00:00Z',
+    '2026-09-15T09:00:00Z'
+  ),
+  (
+    'a1b2c3d4-1111-4000-8000-000000000002',
+    'EXH-102',
+    'Marble & Bronze: Classical Forms',
+    'Elena Rostova',
+    'sculpture',
+    'open',
+    600,
+    120,
+    '2026-09-10',
+    '2027-01-30',
+    'Monumental and miniature sculptures examining human proportion from antiquity to neoclassical revival.',
+    '2026-09-01T10:30:00Z',
+    '2026-09-01T10:30:00Z'
+  ),
+  (
+    'a1b2c3d4-1111-4000-8000-000000000003',
+    'EXH-103',
+    'Steppe Horizons: Archival Photography',
+    'Aibek Suleimenov',
+    'photography',
+    'open',
+    260,
+    50,
+    '2026-11-05',
+    '2027-03-01',
+    'Rare silver-gelatin prints and panoramic landscapes documenting Central Asian life across the 20th century.',
+    '2026-10-20T11:15:00Z',
+    '2026-10-20T11:15:00Z'
+  ),
+  (
+    'a1b2c3d4-1111-4000-8000-000000000004',
+    'EXH-104',
+    'Algorithmic Dreams: Generative Art',
+    'Maya Lin-Park',
+    'digital',
+    'upcoming',
+    350,
+    60,
+    '2027-01-15',
+    '2027-05-20',
+    'Interactive projection rooms and real-time generative visuals driven by environmental sensors.',
+    '2026-11-12T14:00:00Z',
+    '2026-11-12T14:00:00Z'
+  ),
+  (
+    'a1b2c3d4-1111-4000-8000-000000000005',
+    'EXH-105',
+    'Silk Road Textiles & Ceramics',
+    'Dilnaz Akhmetova',
+    'mixed',
+    'open',
+    510,
+    95,
+    '2026-08-20',
+    '2027-01-10',
+    'Woven tapestries, glazed earthenware, and trade artifacts illustrating cultural exchange along the Silk Road.',
+    '2026-08-01T08:45:00Z',
+    '2026-08-01T08:45:00Z'
+  ),
+  (
+    'a1b2c3d4-1111-4000-8000-000000000006',
+    'EXH-106',
+    'Northern Renaissance Portraits',
+    'Henrik Van Der Berg',
+    'painting',
+    'closed',
+    300,
+    65,
+    '2026-04-01',
+    '2026-08-15',
+    'Detailed oil-on-oak panel portraits showcasing Guild-era craftsmanship and symbolic realism.',
+    '2026-03-10T12:00:00Z',
+    '2026-08-16T09:00:00Z'
+  ),
+  (
+    'a1b2c3d4-1111-4000-8000-000000000007',
+    'EXH-107',
+    'Kinetic Steel & Glass',
+    'Tomasz Kowalski',
+    'sculpture',
+    'upcoming',
+    780,
+    140,
+    '2027-02-01',
+    '2027-06-30',
+    'Large-scale suspended kinetic installations combining tempered glass and counterbalanced steel.',
+    '2026-11-28T16:20:00Z',
+    '2026-11-28T16:20:00Z'
+  ),
+  (
+    'a1b2c3d4-1111-4000-8000-000000000008',
+    'EXH-108',
+    'Monochrome Metropolis',
+    'Claire Beaumont',
+    'photography',
+    'closed',
+    220,
+    45,
+    '2026-05-10',
+    '2026-09-05',
+    'Black-and-white architectural street photography capturing brutalist and modernist landmarks.',
+    '2026-04-22T10:00:00Z',
+    '2026-09-06T09:30:00Z'
+  ),
+  (
+    'a1b2c3d4-1111-4000-8000-000000000009',
+    'EXH-109',
+    'Soundscapes & Neon',
+    'Kenji Takahashi',
+    'digital',
+    'open',
+    400,
+    70,
+    '2026-10-15',
+    '2027-03-15',
+    'Spatial audio chambers paired with minimalist neon light sculptures.',
+    '2026-10-01T13:10:00Z',
+    '2026-10-01T13:10:00Z'
+  ),
+  (
+    'a1b2c3d4-1111-4000-8000-000000000010',
+    'EXH-110',
+    'Paper, Ink & Gold Leaf',
+    'Sofia Alverez',
+    'mixed',
+    'upcoming',
+    180,
+    35,
+    '2027-03-01',
+    '2027-07-01',
+    'Illuminated manuscripts, calligraphy scrolls, and contemporary mixed-media paper collages.',
+    '2026-12-01T15:00:00Z',
+    '2026-12-01T15:00:00Z'
+  );
+
+INSERT INTO artworks (
+  id, inventory_code, title, artist_id, year, medium, dimensions, on_display, external_api_id, image_url
+) VALUES
+  (
+    'c1b2c3d4-3333-4000-8000-000000000001',
+    'ART-001',
+    'Water Lilies',
+    'b1b2c3d4-2222-4000-8000-000000000001',
+    1906,
+    'painting',
+    '89.9 x 94.1 cm',
+    TRUE,
+    16568,
+    'https://www.artic.edu/iiif/2/3c27b499-af56-f0d5-93b5-a7f2f1ad5813/full/843,/0/default.jpg'
+  ),
+  (
+    'c1b2c3d4-3333-4000-8000-000000000002',
+    'ART-002',
+    'Arrival of the Normandy Train, Gare Saint-Lazare',
+    'b1b2c3d4-2222-4000-8000-000000000001',
+    1877,
+    'painting',
+    '60.3 x 80.2 cm',
+    TRUE,
+    16571,
+    'https://www.artic.edu/iiif/2/0f1cc0e0-e42e-be16-3f71-2022da38cb93/full/843,/0/default.jpg'
+  ),
+  (
+    'c1b2c3d4-3333-4000-8000-000000000003',
+    'ART-003',
+    'A Sunday on La Grande Jatte',
+    'b1b2c3d4-2222-4000-8000-000000000006',
+    1884,
+    'painting',
+    '207.5 x 308.1 cm',
+    TRUE,
+    27992,
+    'https://www.artic.edu/iiif/2/2d484387-2509-5e8e-2c43-22f9981972eb/full/843,/0/default.jpg'
+  ),
+  (
+    'c1b2c3d4-3333-4000-8000-000000000004',
+    'ART-004',
+    'The Thinker (Bronze Study)',
+    'b1b2c3d4-2222-4000-8000-000000000002',
+    1904,
+    'sculpture',
+    '71.5 x 40.0 x 58.0 cm',
+    TRUE,
+    NULL,
+    ''
+  ),
+  (
+    'c1b2c3d4-3333-4000-8000-000000000005',
+    'ART-005',
+    'Hellenistic Marble Torso',
+    'b1b2c3d4-2222-4000-8000-000000000008',
+    -150,
+    'sculpture',
+    '112.0 x 54.0 x 38.0 cm',
+    TRUE,
+    NULL,
+    ''
+  ),
+  (
+    'c1b2c3d4-3333-4000-8000-000000000006',
+    'ART-006',
+    'Turksib Railway in the Steppe',
+    'b1b2c3d4-2222-4000-8000-000000000003',
+    1969,
+    'painting',
+    '150.0 x 210.0 cm',
+    TRUE,
+    NULL,
+    ''
+  ),
+  (
+    'c1b2c3d4-3333-4000-8000-000000000007',
+    'ART-007',
+    'The Bedroom',
+    'b1b2c3d4-2222-4000-8000-000000000004',
+    1889,
+    'painting',
+    '73.6 x 92.3 cm',
+    TRUE,
+    28560,
+    'https://www.artic.edu/iiif/2/25c31d8d-21a4-9ea1-1d73-6a2eca4dda7e/full/843,/0/default.jpg'
+  ),
+  (
+    'c1b2c3d4-3333-4000-8000-000000000008',
+    'ART-008',
+    'Under the Wave off Kanagawa',
+    'b1b2c3d4-2222-4000-8000-000000000005',
+    1831,
+    'print',
+    '25.7 x 37.9 cm',
+    TRUE,
+    24645,
+    'https://www.artic.edu/iiif/2/b3974542-b9b4-7568-fc4b-966738f61d78/full/843,/0/default.jpg'
+  ),
+  (
+    'c1b2c3d4-3333-4000-8000-000000000009',
+    'ART-009',
+    'Nighthawks',
+    'b1b2c3d4-2222-4000-8000-000000000007',
+    1942,
+    'painting',
+    '84.1 x 152.4 cm',
+    FALSE,
+    111628,
+    'https://www.artic.edu/iiif/2/831a05de-d3f6-f4fa-a460-23008dd58dda/full/843,/0/default.jpg'
+  ),
+  (
+    'c1b2c3d4-3333-4000-8000-000000000010',
+    'ART-010',
+    'Zailiyskiy Alatau Morning Study',
+    'b1b2c3d4-2222-4000-8000-000000000003',
+    1954,
+    'photography',
+    '45.0 x 60.0 cm',
+    FALSE,
+    NULL,
+    ''
+  ),
+  (
+    'c1b2c3d4-3333-4000-8000-000000000011',
+    'ART-011',
+    'Silk Road Glazed Amphora',
+    'b1b2c3d4-2222-4000-8000-000000000008',
+    -180,
+    'ceramic',
+    '48.0 x 26.0 cm',
+    TRUE,
+    NULL,
+    ''
+  ),
+  (
+    'c1b2c3d4-3333-4000-8000-000000000012',
+    'ART-012',
+    'Chromatic Resonance Projection #4',
+    'b1b2c3d4-2222-4000-8000-000000000007',
+    2025,
+    'digital',
+    '4K multichannel loop',
+    FALSE,
+    NULL,
+    ''
+  );
+
+INSERT INTO exhibition_artworks (
+  exhibition_id, artwork_id, position, gallery_room, curatorial_note
+) VALUES
+  ('a1b2c3d4-1111-4000-8000-000000000001', 'c1b2c3d4-3333-4000-8000-000000000001', 1, 'East Wing A', 'Centerpiece anchor wall facing natural skylight.'),
+  ('a1b2c3d4-1111-4000-8000-000000000001', 'c1b2c3d4-3333-4000-8000-000000000002', 2, 'East Wing A', 'Paired with Water Lilies to contrast industrial steam and garden light.'),
+  ('a1b2c3d4-1111-4000-8000-000000000001', 'c1b2c3d4-3333-4000-8000-000000000003', 3, 'East Wing B', 'Requires 3-meter viewing clearance for pointillist optical blending.'),
+  ('a1b2c3d4-1111-4000-8000-000000000001', 'c1b2c3d4-3333-4000-8000-000000000007', 4, 'East Wing B', 'Post-Impressionist color transition section.'),
+  ('a1b2c3d4-1111-4000-8000-000000000002', 'c1b2c3d4-3333-4000-8000-000000000004', 1, 'Atrium Rotunda', 'Mounted on reinforced limestone plinth.'),
+  ('a1b2c3d4-1111-4000-8000-000000000002', 'c1b2c3d4-3333-4000-8000-000000000005', 2, 'Atrium Rotunda', 'Ancient BCE marble display under UV-filtered spotlight.'),
+  ('a1b2c3d4-1111-4000-8000-000000000003', 'c1b2c3d4-3333-4000-8000-000000000006', 1, 'Steppe Pavilion', 'Historical centerpiece illustrating Kazakh landscape heritage.'),
+  ('a1b2c3d4-1111-4000-8000-000000000005', 'c1b2c3d4-3333-4000-8000-000000000008', 1, 'Silk Road Hall', 'Climate-controlled vitrine at 45% relative humidity.'),
+  ('a1b2c3d4-1111-4000-8000-000000000005', 'c1b2c3d4-3333-4000-8000-000000000011', 2, 'Silk Road Hall', 'Early Hellenistic trade ceramic vessel.');
