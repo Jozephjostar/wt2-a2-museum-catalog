@@ -124,16 +124,19 @@ export async function getExhibitionById(id, { includeExternal = false, ignoreExt
 
   if (includeExternal) {
     const linkedArtwork = (exhibition.artworks || []).find((art) => art.externalApiId);
-    try {
-      const externalData = linkedArtwork
-        ? await articClient.fetchArtworkById(linkedArtwork.externalApiId)
-        : await articClient.searchArtworks(exhibition.title.split(':')[0].trim(), 2);
-      exhibition.externalEnrichment = externalData;
-    } catch (err) {
-      if (ignoreExternalErrors) {
-        exhibition.externalEnrichment = null;
-      } else {
-        throw err;
+    const cleanedTitle = exhibition.title.split(':')[0].replace(/[^a-zA-Z0-9\s-]/g, '').trim();
+    if (linkedArtwork || (!ignoreExternalErrors && cleanedTitle.length >= 2)) {
+      try {
+        const externalData = linkedArtwork
+          ? await articClient.fetchArtworkById(linkedArtwork.externalApiId)
+          : await articClient.searchArtworks(cleanedTitle, 2);
+        exhibition.externalEnrichment = externalData;
+      } catch (err) {
+        if (ignoreExternalErrors) {
+          exhibition.externalEnrichment = null;
+        } else {
+          throw err;
+        }
       }
     }
   }

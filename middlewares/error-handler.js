@@ -33,9 +33,9 @@ function mapDatabaseError(err, req) {
     return { status: 409, message };
   }
 
-  if (err.code === '23503') {
+  if (err.code === '23503' || err.code === '23001') {
     const isDeleteAttempt =
-      req.method === 'DELETE' || req.originalUrl.includes('/delete');
+      err.code === '23001' || req.method === 'DELETE' || req.originalUrl.includes('/delete');
     if (isDeleteAttempt) {
       return {
         status: 409,
