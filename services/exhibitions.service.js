@@ -1,5 +1,5 @@
-import { randomUUID } from 'node:crypto';
 import * as repository from '../models/exhibitions.repository.js';
+import * as articClient from './artic.client.js';
 
 export const EXHIBITION_CATEGORIES = ['painting', 'sculpture', 'photography', 'digital', 'mixed'];
 export const EXHIBITION_STATUSES = ['upcoming', 'open', 'closed'];
@@ -41,18 +41,15 @@ export class DomainNotFoundError extends Error {
   }
 }
 
-function validateExhibitionBusinessRules(data, allItems, excludeId = null) {
-  const duplicate = allItems.find(
-    (item) =>
-      item.id !== excludeId &&
-      item.catalogCode.toLowerCase() === data.catalogCode.trim().toLowerCase()
-  );
-
-  if (duplicate) {
-    const msg = `Catalog code "${data.catalogCode}" is already assigned to "${duplicate.title}".`;
-    throw new DomainConflictError(msg, [{ field: 'catalogCode', message: msg }]);
+export class ExternalServiceError extends Error {
+  constructor(message, status = 502) {
+    super(message);
+    this.name = 'ExternalServiceError';
+    this.status = status;
   }
+}
 
+function validateExhibitionBusinessRules(data) {
   if (data.closingDate < data.openingDate) {
     const msg = 'Closing date must be on or after the opening date.';
     throw new DomainValidationError(msg, [{ field: 'closingDate', message: msg }]);
@@ -61,7 +58,7 @@ function validateExhibitionBusinessRules(data, allItems, excludeId = null) {
 
 export async function listExhibitions(query = {}, options = {}) {
   const { q = '', category = '', sort = '', order = 'asc', page, limit } = query;
-  const { defaultLimit = null } = options;
+  const { defaultLimit = 20 } = options;
 
   if (category && !EXHIBITION_CATEGORIES.includes(category)) {
     throw new DomainValidationError(
@@ -80,9 +77,7 @@ export async function listExhibitions(query = {}, options = {}) {
     throw new DomainValidationError('Invalid sort order. Allowed values: asc, desc.');
   }
 
-  let parsedPage = null;
-  let parsedLimit = null;
-
+  let parsedPage = 1;
   if (page !== undefined && page !== '') {
     const n = Number(page);
     if (!Number.isInteger(n) || n < 1) {
@@ -91,6 +86,7 @@ export async function listExhibitions(query = {}, options = {}) {
     parsedPage = n;
   }
 
+  let parsedLimit = defaultLimit;
   if (limit !== undefined && limit !== '') {
     const n = Number(limit);
     if (!Number.isInteger(n) || n < 1 || n > 50) {
@@ -99,113 +95,64 @@ export async function listExhibitions(query = {}, options = {}) {
     parsedLimit = n;
   }
 
-  let items = await repository.findAll();
+  const { items, total } = await repository.findAll({
+    q,
+    category,
+    sort,
+    order: normalizedOrder,
+    page: parsedPage,
+    limit: parsedLimit
+  });
 
-  const searchTerm = String(q).trim().toLowerCase();
-  if (searchTerm) {
-    items = items.filter((item) => {
-      const haystack = [item.title, item.curator, item.catalogCode, item.description]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(searchTerm);
-    });
-  }
-
-  if (category) {
-    items = items.filter((item) => item.category === category);
-  }
-
-  if (sort) {
-    const direction = normalizedOrder === 'desc' ? -1 : 1;
-    items = [...items].sort((a, b) => {
-      if (sort === 'maxCapacity' || sort === 'hallAreaSqm') {
-        return (Number(a[sort]) - Number(b[sort])) * direction;
-      }
-      return String(a[sort]).localeCompare(String(b[sort])) * direction;
-    });
-  }
-
-  const total = items.length;
-  const effectiveLimit = parsedLimit ?? defaultLimit;
-
-  if (effectiveLimit !== null) {
-    const currentPage = parsedPage ?? 1;
-    const totalPages = Math.max(1, Math.ceil(total / effectiveLimit));
-    const safePage = Math.min(currentPage, totalPages);
-    const start = (safePage - 1) * effectiveLimit;
-    const paginatedItems = items.slice(start, start + effectiveLimit);
-    return {
-      items: paginatedItems,
-      total,
-      page: safePage,
-      limit: effectiveLimit,
-      totalPages
-    };
-  }
+  const effectiveLimit = parsedLimit ?? (total || 1);
+  const totalPages = Math.max(1, Math.ceil(total / effectiveLimit));
 
   return {
     items,
     total,
-    page: 1,
-    limit: total || 1,
-    totalPages: 1
+    page: parsedPage,
+    limit: effectiveLimit,
+    totalPages
   };
 }
 
-export async function getExhibitionById(id) {
-  return repository.findById(id);
+export async function getExhibitionById(id, { includeExternal = false, ignoreExternalErrors = false } = {}) {
+  const exhibition = await repository.findById(id);
+  if (!exhibition) {
+    return null;
+  }
+
+  if (includeExternal) {
+    const linkedArtwork = (exhibition.artworks || []).find((art) => art.externalApiId);
+    try {
+      const externalData = linkedArtwork
+        ? await articClient.fetchArtworkById(linkedArtwork.externalApiId)
+        : await articClient.searchArtworks(exhibition.title.split(':')[0].trim(), 2);
+      exhibition.externalEnrichment = externalData;
+    } catch (err) {
+      if (ignoreExternalErrors) {
+        exhibition.externalEnrichment = null;
+      } else {
+        throw err;
+      }
+    }
+  }
+
+  return exhibition;
 }
 
 export async function createExhibition(data) {
-  const allItems = await repository.findAll();
-  validateExhibitionBusinessRules(data, allItems, null);
-
-  const now = new Date().toISOString();
-  const record = {
-    id: randomUUID(),
-    catalogCode: data.catalogCode,
-    title: data.title,
-    curator: data.curator,
-    category: data.category,
-    status: data.status,
-    hallAreaSqm: data.hallAreaSqm,
-    maxCapacity: data.maxCapacity,
-    openingDate: data.openingDate,
-    closingDate: data.closingDate,
-    description: data.description || '',
-    createdAt: now,
-    updatedAt: now
-  };
-
-  return repository.create(record);
+  validateExhibitionBusinessRules(data);
+  return repository.create(data);
 }
 
 export async function updateExhibition(id, data) {
-  const allItems = await repository.findAll();
-  const existing = allItems.find((item) => item.id === id);
-  if (!existing) {
+  validateExhibitionBusinessRules(data);
+  const updated = await repository.update(id, data);
+  if (!updated) {
     throw new DomainNotFoundError(`Exhibition with id "${id}" not found.`);
   }
-
-  validateExhibitionBusinessRules(data, allItems, id);
-
-  const updatedRecord = {
-    ...existing,
-    catalogCode: data.catalogCode,
-    title: data.title,
-    curator: data.curator,
-    category: data.category,
-    status: data.status,
-    hallAreaSqm: data.hallAreaSqm,
-    maxCapacity: data.maxCapacity,
-    openingDate: data.openingDate,
-    closingDate: data.closingDate,
-    description: data.description || '',
-    updatedAt: new Date().toISOString()
-  };
-
-  return repository.update(id, updatedRecord);
+  return updated;
 }
 
 export async function deleteExhibition(id) {
